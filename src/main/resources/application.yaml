@@ -1,0 +1,79 @@
+server:
+  port: 8100
+  tomcat:
+    max-connections: 100
+    threads:
+      max: 50
+      min-spare: 20
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  shutdown: graceful
+
+spring:
+  application.name: Ethereum exchange
+  profiles.active: '@activated.profile.properties@'
+  main:
+    banner-mode: 'off'
+  jpa:
+    properties:
+      hibernate:
+        temp:
+          use_jdbc_metadata_defaults: false
+    database: postgresql
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+  datasource:
+    driverClassName: org.postgresql.Driver
+    hikari:
+      connection-test-query: SELECT 1
+      maxLifetime: 30000
+      maximumPoolSize: 50
+      connection-init-sql: SELECT 1
+      idle-timeout: 30000
+      connection-timeout: 2000
+      leak-detection-threshold: 10000
+    password: ethereum
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:postgresql://localhost:5432/ethereum?useUnicode=yes&characterEncoding=UTF-8
+    username: ethereum
+
+scheduler:
+  currency-rate:
+    period: PT5M
+
+blockchain:
+  networks:
+    ethereum:
+      node-url: ${ETHEREUM_NODE_URL}
+      transfer-abi: ${ETHEREUM_TRANSFER_ABI}
+    arbitrum:
+      node-url: ${ARBITRUM_TRANSFER_ABI}
+      transfer-abi: ${ARBITRUM_TRANSFER_ABI}
+
+ethereum:
+    node-url: ${ETHEREUM_NODE_URL}
+    transfer-abi: ${ETHEREUM_TRANSFER_ABI}
+
+springdoc:
+  api-docs:
+    path: /swagger/api-docs
+  packagesToScan: com.exchange.ethereum.api.service
+  default-produces-media-type: application/json
+  swagger-ui:
+    config-url: /swagger/api-docs/swagger-config
+    disable-swagger-default-url: true
+    display-request-duration: true
+    doc-expansion: false
+    groups-order: desc
+    operations-sorter: method
+    path: /swagger-ui
+    tagsSorter: alpha
+    url: /swagger/api-docs
+    use-root-path: true
+
