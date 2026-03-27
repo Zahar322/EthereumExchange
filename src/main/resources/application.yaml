@@ -60,6 +60,11 @@ ethereum:
     node-url: ${ETHEREUM_NODE_URL}
     transfer-abi: ${ETHEREUM_TRANSFER_ABI}
 
+telegram:
+  bot:
+    token: ${TELEGRAM_BOT_TOKEN}
+    name: ${TELEGRAM_BOT_NAME}
+
 springdoc:
   api-docs:
     path: /swagger/api-docs

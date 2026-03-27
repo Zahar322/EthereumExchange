@@ -16,6 +16,8 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
+import static java.util.Optional.ofNullable;
+
 @Slf4j
 @Service
 public class CurrencyRateSchedulerService {
@@ -40,14 +42,14 @@ public class CurrencyRateSchedulerService {
         for (CryptoCurrencyRateJpa currencyRate : currencyRates) {
             BigDecimal rate = getCryptoCurrencyRate(currencyRate, credentials);
             log.info("get currency rate {} - {}, rate {}", currencyRate.getFrom(), currencyRate.getTo(), rate);
-            currencyRate.setRate(rate);
+            ofNullable(rate).ifPresent(currencyRate::setRate);
         }
         currencyRateService.saveAll(currencyRates);
     }
 
     private BigDecimal getCryptoCurrencyRate(CryptoCurrencyRateJpa currencyRate, Credentials credentials) {
         try {
-            Web3j web3j = web3Clients.get(currencyRate.getCryptoNetwork().getName());
+            Web3j web3j = web3Clients.get(currencyRate.getCryptoCurrency().getCryptoNetwork().getName());
             AggregatorV3Interface token = AggregatorV3Interface.load(currencyRate.getAddress(), web3j, credentials, new DefaultGasProvider());
             BigInteger price = token.latestRoundData().send().component2();
             BigInteger decimals = token.decimals().send();

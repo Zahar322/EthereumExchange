@@ -72,7 +72,7 @@ public class EthereumService {
             BigInteger balanceOf = token.balanceOf(address).send();
             BigInteger decimals = token.decimals().send();
             BigDecimal balance = new BigDecimal(balanceOf).divide(BigDecimal.TEN.pow(decimals.intValue()));
-            cryptoCurrency.setBalance(balance);
+//            cryptoCurrency.setBalance(balance);
         } catch (Exception e) {
             log.error("Unexpected error. Failed get balance {} ", address, e);
         }

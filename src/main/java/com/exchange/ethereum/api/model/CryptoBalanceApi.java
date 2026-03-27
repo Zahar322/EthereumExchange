@@ -11,4 +11,6 @@ public class CryptoBalanceApi {
 
     private BigDecimal balance;
     private CryptoCurrencyApi cryptoCurrency;
+    private BigDecimal fiatBalance;
+    private String fiatCurrency;
 }

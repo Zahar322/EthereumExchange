@@ -9,7 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import java.math.BigDecimal;
 
@@ -22,9 +22,9 @@ public class CryptoCurrencyRateJpa {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne
-    @JoinColumn(name = "crypto_network_id")
-    private CryptoNetworkJpa cryptoNetwork;
+    @OneToOne
+    @JoinColumn(name = "crypto_currency_id")
+    private CryptoCurrencyJpa cryptoCurrency;
     @Column(name = "address")
     private String address;
     @Column(name = "currency_from")

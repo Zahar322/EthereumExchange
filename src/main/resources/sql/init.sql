@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS crypto_currency_accounts(
 
 CREATE TABLE IF NOT EXISTS crypto_currency_rates(
     id serial not null,
-    crypto_network_id bigint,
+    crypto_currency_id bigint,
     address varchar(64),
     currency_from varchar(64),
     currency_to varchar(64),
@@ -53,6 +53,38 @@ CREATE TABLE IF NOT EXISTS crypto_balance(
     primary key(id)
 );
 
+CREATE TABLE IF NOT EXISTS account_details(
+    id serial not null,
+    account_id bigint,
+    primary key(id)
+);
+
+CREATE TABLE IF NOT EXISTS credit_cards(
+    id serial not null,
+    card_number varchar(255),
+    card_holder varchar(255),
+    primary key(id)
+);
+
+CREATE TABLE IF NOT EXISTS bank_accounts(
+    id serial not null,
+    account varchar(255),
+    bank_name varchar(255),
+    primary key(id)
+);
+
+CREATE TABLE IF NOT EXISTS offers(
+    id serial not null,
+    account_id bigint not null,
+    crypto_currency_id bigint not null,
+    price double precision,
+    min_limit double precision,
+    max_limit double precision
+);
+
+alter table credit_cards add constraint fk_credit_cards_id foreign key (id) references account_details(id);
+alter table bank_accounts add constraint fk_bank_accounts_id foreign key (id) references account_details(id);
+
 insert into crypto_networks(name) values('ethereum');
 insert into crypto_networks(name) values('arbitrum');
 
@@ -62,7 +94,7 @@ insert into crypto_currencies(address, symbol, decimals, crypto_network_id) valu
 insert into crypto_currencies(address, symbol, decimals, crypto_network_id) values('0x514910771AF9Ca656af840dff83E8264EcF986CA', 'LINK', 18, 1);
 insert into crypto_currencies(address, symbol, decimals, crypto_network_id) values('0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984', 'UNI', 18, 1);
 
-insert into crypto_currency_rates(crypto_network_id, address, currency_from, currency_to) values (1, '0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419', 'ETH', 'USD');
-insert into crypto_currency_rates(crypto_network_id, address, currency_from, currency_to) values (1, '0x3E7d1eAB13ad0104d2750B8863b489D65364e32D', 'USDT', 'USD');
-insert into crypto_currency_rates(crypto_network_id, address, currency_from, currency_to) values (1, '0x2c1d072e956AFFC0D435Cb7AC38EF18d24d9127c', 'LINK', 'USD');
-insert into crypto_currency_rates(crypto_network_id, address, currency_from, currency_to) values (1, '0x553303d460EE0afB37EdFf9bE42922D8FF63220e', 'UNI', 'USD');
+insert into crypto_currency_rates(crypto_currency_id, address, currency_from, currency_to) values (1, '0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419', 'ETH', 'USD');
+insert into crypto_currency_rates(crypto_currency_id, address, currency_from, currency_to) values (2, '0x3E7d1eAB13ad0104d2750B8863b489D65364e32D', 'USDT', 'USD');
+insert into crypto_currency_rates(crypto_currency_id, address, currency_from, currency_to) values (4, '0x2c1d072e956AFFC0D435Cb7AC38EF18d24d9127c', 'LINK', 'USD');
+insert into crypto_currency_rates(crypto_currency_id, address, currency_from, currency_to) values (5, '0x553303d460EE0afB37EdFf9bE42922D8FF63220e', 'UNI', 'USD');

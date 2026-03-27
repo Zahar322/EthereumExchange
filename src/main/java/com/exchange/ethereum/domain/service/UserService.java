@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -18,24 +20,22 @@ public class UserService {
     private final CurrencyRateService currencyRateService;
 
     @Transactional
-    public void generateUser(Long telegramId) {
+    public User generateUser(Long telegramId) {
         UserJpa userJpa = new UserJpa();
         userJpa.setTelegramId(telegramId);
         userJpa.setAccount(accountService.generateAccountJpa());
-        userRepository.save(userJpa);
+        return userMapper.userJpaToUser(userRepository.save(userJpa));
     }
 
     @Transactional
-    public User findByTelegramId(Long telegramId) {
+    public Optional<User> findUserByTelegramId(Long telegramId) {
         return userRepository.findByTelegramId(telegramId)
-                .map(this::getUserWithBalance)
-                .orElseThrow(() -> new RuntimeException());
+                .map(userMapper::userJpaToUser);
     }
 
-    private User getUserWithBalance(UserJpa userJpa) {
-        User user = userMapper.userJpaToUser(userJpa);
-        currencyRateService.getCurrencyRates();
-//        accountService.setAccountBalance(user.getAccount());
-        return user;
+    @Transactional
+    public UserJpa findByTelegramId(Long telegramId) {
+        return userRepository.findByTelegramId(telegramId)
+                .orElseThrow(RuntimeException::new);
     }
 }

@@ -13,5 +13,5 @@ public class CryptoCurrency {
     private String address;
     private String symbol;
     private Integer decimals;
-    private BigDecimal balance;
+    private CurrencyRate currencyRate;
 }

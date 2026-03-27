@@ -12,5 +12,4 @@ public class CryptoCurrencyApi {
     private Long id;
     private String address;
     private String symbol;
-    private BigDecimal balance;
 }

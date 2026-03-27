@@ -28,11 +28,20 @@ public class AccountJpa {
     @OneToOne
     @JoinColumn(name = "user_id")
     private UserJpa user;
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL)
+    private Set<AccountDetailJpa> accountDetails;
 
     public void setCryptoCurrencyAccounts(Set<CryptoCurrencyAccountJpa> cryptoCurrencyAccounts) {
         if (cryptoCurrencyAccounts != null && !cryptoCurrencyAccounts.isEmpty()) {
             cryptoCurrencyAccounts.forEach(cryptoCurrencyAccountJpa -> cryptoCurrencyAccountJpa.setAccount(this));
         }
         this.cryptoCurrencyAccounts = cryptoCurrencyAccounts;
+    }
+
+    public void setAccountDetails(Set<AccountDetailJpa> accountDetails) {
+        if (accountDetails != null && !accountDetails.isEmpty()) {
+            accountDetails.forEach(accountDetailJpa -> accountDetailJpa.setAccount(this));
+        }
+        this.accountDetails = accountDetails;
     }
 }

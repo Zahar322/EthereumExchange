@@ -32,7 +32,7 @@ public class UserServiceApi {
 
     @GetMapping("/{telegramId}")
     public UserApi getUser(@PathVariable Long telegramId) {
-        User user = userService.findByTelegramId(telegramId);
+        User user = userService.findUserByTelegramId(telegramId).orElse(null);
         return userMapper.userToUserApi(user);
     }
 
