@@ -16,10 +16,21 @@ public interface OfferMapper {
     @Mapping(target = "cryptoCurrency", source = "offer", qualifiedByName = "getCryptoCurrency")
     Offer offerApiToOffer(OfferApi offer);
 
+    @Mapping(target = "cryptoCurrencyId", source = "offer", qualifiedByName = "getCryptoCurrencyId")
+    OfferApi offerToOfferApi(Offer offer);
+
+    @Mapping(ignore = true, target = "account", source = "account")
+    Offer offerJpaToOffer(OfferJpa offer);
+
     @Named("getCryptoCurrency")
     default CryptoCurrency getCryptoCurrency(OfferApi offer) {
         CryptoCurrency cryptoCurrency = new CryptoCurrency();
         cryptoCurrency.setId(offer.getCryptoCurrencyId());
         return cryptoCurrency;
+    }
+
+    @Named("getCryptoCurrencyId")
+    default Long getCryptoCurrencyId(Offer offer) {
+        return offer.getCryptoCurrency().getId();
     }
 }

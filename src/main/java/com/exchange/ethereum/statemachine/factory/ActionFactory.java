@@ -3,9 +3,16 @@ package com.exchange.ethereum.statemachine.factory;
 import com.exchange.ethereum.domain.mapper.UserMapper;
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.UserState;
+import com.exchange.ethereum.domain.service.CryptoCurrencyService;
+import com.exchange.ethereum.domain.service.CryptoNetworkService;
+import com.exchange.ethereum.domain.service.OfferService;
 import com.exchange.ethereum.domain.service.UserService;
+import com.exchange.ethereum.statemachine.action.CurrencyAction;
 import com.exchange.ethereum.statemachine.action.IdleAction;
 import com.exchange.ethereum.statemachine.action.InitAction;
+import com.exchange.ethereum.statemachine.action.MessageAction;
+import com.exchange.ethereum.statemachine.action.NetworkAction;
+import com.exchange.ethereum.statemachine.action.OfferAction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.statemachine.action.Action;
 import org.springframework.stereotype.Component;
@@ -16,6 +23,9 @@ public class ActionFactory {
 
     private final UserMapper userMapper;
     private final UserService userService;
+    private final OfferService offerService;
+    private final CryptoNetworkService cryptoNetworkService;
+    private final CryptoCurrencyService cryptoCurrencyService;
 
     public Action<UserState, EventType> init() {
         return new InitAction(userService);
@@ -23,5 +33,21 @@ public class ActionFactory {
 
     public Action<UserState, EventType> idle() {
         return new IdleAction(userMapper);
+    }
+
+    public Action<UserState, EventType> message(String message) {
+        return new MessageAction(message);
+    }
+
+    public Action<UserState, EventType> cryptoNetwork(String message) {
+        return new NetworkAction(message, cryptoNetworkService);
+    }
+
+    public Action<UserState, EventType> cryptoCurrency(String message) {
+        return new CurrencyAction(message, cryptoCurrencyService);
+    }
+
+    public Action<UserState, EventType> offer(String message) {
+        return new OfferAction(message, offerService);
     }
 }

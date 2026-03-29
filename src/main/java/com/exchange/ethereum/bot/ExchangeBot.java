@@ -10,7 +10,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
+
+import static java.util.Optional.ofNullable;
 
 @Slf4j
 @Component
@@ -36,7 +39,8 @@ public class ExchangeBot extends TelegramLongPollingBot {
     @Override
     @SneakyThrows
     public void onUpdateReceived(Update update) {
-        Long chatId = update.getMessage().getChatId();
+        Message message = ofNullable(update.getMessage()).orElseGet(() -> update.getCallbackQuery().getMessage());
+        Long chatId = message.getChatId();
         Event event = telegramService.createEvent(update);
         Result result = userService.findUserByTelegramId(chatId)
                 .map(user -> stateService.processEvent(user, event))

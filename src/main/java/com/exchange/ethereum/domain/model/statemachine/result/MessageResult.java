@@ -9,6 +9,10 @@ public class MessageResult extends Result {
 
     private String message;
 
+    public MessageResult(String message) {
+        this.message = message;
+    }
+
     @Override
     public ResultType getResultType() {
         return ResultType.MESSAGE;

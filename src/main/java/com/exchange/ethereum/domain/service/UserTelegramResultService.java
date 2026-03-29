@@ -22,8 +22,7 @@ public class UserTelegramResultService extends BaseTelegramResultService {
 
     @Override
     public BotApiMethod<?> createMethod(Result result, Update update) {
-        Long chatId = update.getMessage().getChatId();
-        return createMessage(chatId, toJson(result), createReplyKeyboard(createRow()));
+        return createMessage(getUserId(update), toJson(result), createReplyKeyboard(createRow()));
     }
 
     @Override

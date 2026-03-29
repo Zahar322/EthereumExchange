@@ -6,23 +6,22 @@ import com.exchange.ethereum.listener.spring.ExchangeStateMachineListenerAdapter
 import com.exchange.ethereum.statemachine.factory.ActionFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.statemachine.config.EnableStateMachineFactory;
 import org.springframework.statemachine.config.StateMachineConfigurerAdapter;
 import org.springframework.statemachine.config.StateMachineFactory;
 import org.springframework.statemachine.config.builders.StateMachineConfigurationConfigurer;
 import org.springframework.statemachine.config.builders.StateMachineStateConfigurer;
 import org.springframework.statemachine.config.builders.StateMachineTransitionConfigurer;
-import org.springframework.statemachine.data.jpa.JpaPersistingStateMachineInterceptor;
-import org.springframework.statemachine.data.jpa.JpaStateMachineRepository;
 import org.springframework.statemachine.persist.StateMachineRuntimePersister;
 import org.springframework.statemachine.service.DefaultStateMachineService;
 import org.springframework.statemachine.service.StateMachineService;
 
-import java.util.Map;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_GREETINGS_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_SELL_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_SELL_NETWORK_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.NO_OFFERS_MESSAGE;
 
 @Slf4j
 @Configuration
@@ -57,6 +56,7 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .state(UserState.INIT)
                 .state(UserState.IDLE)
                 .state(UserState.WORKING)
+                .state(UserState.EXCHANGE)
                 .choice(UserState.FINISHED);
     }
 
@@ -73,6 +73,32 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .withExternal()
                 .source(UserState.IDLE).event(EventType.IDLE).target(UserState.IDLE)
                 .action(actionFactory.idle())
+
+                .and()
+                .withExternal()
+                .source(UserState.IDLE).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(UserState.EXCHANGE).event(EventType.IDLE).target(UserState.IDLE)
+                .action(actionFactory.idle())
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.SELL_EXCHANGE)
+                .action(actionFactory.cryptoNetwork(EXCHANGE_SELL_NETWORK_MESSAGE))
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.NETWORK_CURRENCY)
+                .action(actionFactory.cryptoCurrency(EXCHANGE_SELL_MESSAGE))
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.OFFERS_LIST)
+                .action(actionFactory.offer(NO_OFFERS_MESSAGE))
+
                 .and()
                 .withExternal()
                 .source(UserState.IDLE).event(EventType.BUY_OFFER).target(UserState.WORKING)
