@@ -19,8 +19,6 @@ public class StateMachinePersisterConfig {
 
     @Bean
     public StateMachineRuntimePersister<UserState, EventType, String> stateMachineRuntimePersister(JpaStateMachineRepository jpaStateMachineRepository) {
-        JpaPersistingStateMachineInterceptor<UserState, EventType, String> interceptor = new JpaPersistingStateMachineInterceptor<>(jpaStateMachineRepository);
-        interceptor.setExtendedStateVariablesFunction(stateMachine -> Map.of());
-        return interceptor;
+        return new JpaPersistingStateMachineInterceptor<>(jpaStateMachineRepository);
     }
 }

@@ -1,7 +1,6 @@
-package com.exchange.ethereum.domain.service;
+package com.exchange.ethereum.domain.service.telegram;
 
 import com.exchange.ethereum.domain.model.statemachine.event.BaseEvent;
-import com.exchange.ethereum.domain.model.statemachine.event.Event;
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.result.Result;
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;

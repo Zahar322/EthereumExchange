@@ -1,13 +1,17 @@
 package com.exchange.ethereum.utils;
 
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
+import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
 
 import java.util.Map;
 
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.ADD_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BALANCE;
-import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BUY_EXCHANGE;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BUY;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.OFFERS_LIST;
-import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL_EXCHANGE;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL;
+import static com.exchange.ethereum.domain.model.statemachine.result.ResultType.START_CREATE_ACCOUNT_DETAILS;
+import static com.exchange.ethereum.domain.model.statemachine.result.ResultType.CREATE_OFFER;
 
 public class Constants {
 
@@ -17,6 +21,12 @@ public class Constants {
     public static final String USDT_USD_PRICE_FEED = "0x3E7d1eAB13ad0104d2750B8863b489D65364e32D";
     public static final String LINK_USD_PRICE_FEED = "0x2c1d072e956AFFC0D435Cb7AC38EF18d24d9127c";
     public static final String UNI_USD_PRICE_FEED = "0x553303d460EE0afB37EdFf9bE42922D8FF63220e";
+    public static final Map<EventType, ResultType> EVENT_TO_RESULT = Map.of(EventType.START_EXCHANGE,
+            ResultType.START_EXCHANGE,
+            EventType.CREATE_OFFER,
+            CREATE_OFFER,
+            ADD_ACCOUNT_DETAILS,
+            START_CREATE_ACCOUNT_DETAILS);
 
     public static final class TelegramButtons {
 
@@ -26,7 +36,7 @@ public class Constants {
         public static final String MY_OFFERS_BUTTON = "Мои объявления";
         public static final String REPORT_BUTTON = "Отчет";
 
-        public static final Map<EventType, String> EXCHANGE_BUTTONS = Map.of(BUY_EXCHANGE, BUY_BUTTON, SELL_EXCHANGE, SELL_BUTTON);
+        public static final Map<EventType, String> EXCHANGE_BUTTONS = Map.of(BUY, BUY_BUTTON, SELL, SELL_BUTTON);
         public static final Map<EventType, String> COMMON_BUTTONS = Map.of(OFFERS_LIST, MY_OFFERS_BUTTON, BALANCE, REPORT_BUTTON);
     }
 
@@ -41,6 +51,44 @@ public class Constants {
                 "Что ты хочешь продать?";
         public static final String EXCHANGE_SELL_NETWORK_MESSAGE = "\uD83D\uDD04 Объвления. Продажа\n" +
                 "Выбери сеть в которой хочешь продать";
+        public static final String CREATE_OFFER_SELL_MESSAGE = "\uD83D\uDD04 Новое объвление. Продажа\n" +
+                "Что ты хочешь продать?";
+        public static final String CREATE_OFFER_SELL_NETWORK_MESSAGE = "\uD83D\uDD04 Новое объвление. Продажа\n" +
+                "Выбери сеть в которой хочешь продать";
         public static final String NO_OFFERS_MESSAGE = "Нет объявлений";
+        public static final String CREATE_OFFER_MESSAGE = "Разместить объявление";
+        public static final String START_OFFER_MESSAGE = "Нет объявлений \n " +
+                "Что ты хочешь сделать ?";
+        public static final String CREATE_OFFER_ACCOUNT_DETAILS = "\uD83D\uDD04 Новое объвление. Продажа\n" +
+                "Объявления: %s \n \n" +
+                "Список способов оплаты. Выбери наиболее подходящий вариант вариант \n" +
+                "";
+        public static final String CREATE_ACCOUNT_DETAILS_MESSAGE = "\uD83D\uDCB0 Добавить способ оплаты.";
+        public static final String CHOOSE_ACCOUNT_DETAILS_TYPE_MESSAGE = "\uD83D\uDCB0 Выберите тип способа оплаты.";
+        public static final String CREDIT_CARD_MESSAGE = "\uD83D\uDCB3 Банковская карта";
+        public static final String BANK_ACCOUNT_MESSAGE = "\uD83C\uDFE6 Счет";
+        public static final String ENTER_CREDIT_CARD_NUMBER_MESSAGE = "\uD83D\uDCB3 Введите номер карты";
+        public static final String ENTER_BANK_ACCOUNT_MESSAGE =  "\uD83C\uDFE6 Введите номер счета";
+        public static final String ENTER_BANK_NAME_MESSAGE = "\uD83C\uDFE6 Введите название банка";
+        public static final String PREVIEW_BANK_ACCOUNT_MESSAGE = "\uD83C\uDFE6 Детали по банковскому счету. \n" +
+                "Номер счета: %s \n" +
+                "Название банка: %s \n";
+        public static final String PREVIEW_CREDIT_CARD_MESSAGE = "\uD83D\uDCB3 Детали по банковской карте. \n" +
+                "Номер карты: %s \n" +
+                "Держатель карты: %s \n" +
+                "Название банка: %s \n";
+        public static final String CONFIRM_MESSAGE = "Подтвердить";
+        public static final String RETURN_MESSAGE = "Вернуться к %s";
+        public static final String OFFER_RETURN_MESSAGE = "размещению объявления";
+        public static final String CREATE_CREDIT_CARD_SUCCESS_MESSAGE = "\uD83D\uDCB3 Банковская карта. \n" +
+                "Номер карты: %s \n" +
+                "Держатель карты: %s \n" +
+                "Название банка: %s \n" +
+                "Успешно добавлена";
+        public static final String CREATE_BANK_ACCOUNT_SUCCESS_MESSAGE = "\uD83C\uDFE6 Банковский счет. \n" +
+                "Номер счета: %s \n" +
+                "Название банка: %s \n" +
+                "Успешно добавлен";
+
     }
 }

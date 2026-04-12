@@ -5,6 +5,7 @@ import com.exchange.ethereum.domain.model.statemachine.event.Event;
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.result.Result;
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
+import com.exchange.ethereum.domain.service.telegram.BaseTelegramResultService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -16,8 +17,8 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 
 import java.util.Map;
 
-import static com.exchange.ethereum.domain.model.statemachine.event.EventType.IDLE;
-import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL_EXCHANGE;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.INPUT;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL;
 import static com.exchange.ethereum.utils.Constants.TelegramButtons.EXCHANGE_BUTTON;
 import static java.util.Optional.ofNullable;
 
@@ -46,10 +47,10 @@ public class TelegramService {
         if (EXCHANGE_BUTTON.equals(message)) {
             return new BaseEvent(EventType.START_EXCHANGE);
         }
-        if (SELL_EXCHANGE.name().equals(message)) {
-            return new BaseEvent(SELL_EXCHANGE);
+        if (SELL.name().equals(message)) {
+            return new BaseEvent(SELL);
         }
-        return new BaseEvent(EventType.IDLE);
+        return new BaseEvent(message, EventType.INPUT);
     }
 
     private Event createCallbackEvent(CallbackQuery callbackQuery) {
@@ -57,7 +58,7 @@ public class TelegramService {
             return objectMapper.readValue(callbackQuery.getData(), Event.class);
         } catch (Exception e) {
             log.error("Unexpected error. Failed create callback event ", e);
-            return new BaseEvent(IDLE);
+            return new BaseEvent(INPUT);
         }
     }
 

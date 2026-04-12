@@ -22,4 +22,5 @@ import lombok.Setter;
 public abstract class AccountDetailApi {
 
     private Long id;
+    private String bankName;
 }

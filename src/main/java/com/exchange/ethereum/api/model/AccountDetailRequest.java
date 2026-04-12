@@ -8,5 +8,5 @@ import lombok.Setter;
 public class AccountDetailRequest {
 
     private AccountDetailApi accountDetail;
-    private Integer telegramId;
+    private Long telegramId;
 }

@@ -11,6 +11,7 @@ import org.mapstruct.Named;
 @Mapper(componentModel = "spring", uses = {AccountMapper.class})
 public interface OfferMapper {
 
+    @Mapping(ignore = true, target = "account", source = "account")
     OfferJpa offerToOfferJpa(Offer offer);
 
     @Mapping(target = "cryptoCurrency", source = "offer", qualifiedByName = "getCryptoCurrency")

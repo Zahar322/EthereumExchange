@@ -18,8 +18,8 @@ public class AccountDetailsService {
     private final AccountDetailRepository accountDetailRepository;
 
     @Transactional
-    public void addAccountDetail(AccountDetail accountDetail, int telegramId) {
-        UserJpa userJpa = userService.findByTelegramId((long) telegramId);
+    public void addAccountDetail(AccountDetail accountDetail, long telegramId) {
+        UserJpa userJpa = userService.findByTelegramId(telegramId);
         addAccountDetail(accountDetail, userJpa);
     }
 

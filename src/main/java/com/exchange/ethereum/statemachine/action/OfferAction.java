@@ -26,6 +26,7 @@ public class OfferAction implements Action<UserState, EventType> {
 
     @Override
     public void execute(StateContext<UserState, EventType> context) {
+        log.info("process offer action");
         User user = (User) context.getExtendedState().getVariables().get(USER);
         List<OfferApi> offers = offerService.findAllByAccountId(user.getAccount().getId());
         Result result = new OfferResult(message, offers);

@@ -3,6 +3,7 @@ package com.exchange.ethereum.jpa.model;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -26,4 +27,6 @@ public abstract class AccountDetailJpa {
     @ManyToOne
     @JoinColumn(name = "account_id")
     private AccountJpa account;
+    @Column(name = "bank_name")
+    private String bankName;
 }

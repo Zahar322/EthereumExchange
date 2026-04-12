@@ -2,6 +2,7 @@ package com.exchange.ethereum.domain.model.statemachine.result;
 
 import com.exchange.ethereum.api.model.CryptoNetworkApi;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import static com.exchange.ethereum.domain.model.statemachine.result.ResultType.
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class NetworkResult extends Result {
 
     private String message;

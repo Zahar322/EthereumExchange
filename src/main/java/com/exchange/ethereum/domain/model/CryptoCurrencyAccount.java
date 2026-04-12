@@ -1,15 +1,20 @@
 package com.exchange.ethereum.domain.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.io.Serializable;
 import java.util.List;
 
 @Getter
 @Setter
 @Builder
-public class CryptoCurrencyAccount {
+@NoArgsConstructor
+@AllArgsConstructor
+public class CryptoCurrencyAccount implements Serializable {
 
     private String privateKey;
     private String password;

@@ -13,6 +13,9 @@ import org.mapstruct.Mapper;
 import org.mapstruct.SubclassExhaustiveStrategy;
 import org.mapstruct.SubclassMapping;
 
+import java.util.Collection;
+import java.util.List;
+
 @Mapper(componentModel = "spring", subclassExhaustiveStrategy = SubclassExhaustiveStrategy.RUNTIME_EXCEPTION)
 public interface AccountDetailMapper {
 
@@ -23,5 +26,15 @@ public interface AccountDetailMapper {
     @SubclassMapping(source = CreditCard.class, target = CreditCardJpa.class)
     @SubclassMapping(source = BankAccount.class, target = BankAccountJpa.class)
     AccountDetailJpa accountDetailToAccountDetailsJpa(AccountDetail accountDetail);
+
+    @SubclassMapping(source = CreditCardJpa.class, target = CreditCard.class)
+    @SubclassMapping(source = BankAccountJpa.class, target = BankAccount.class)
+    AccountDetail accountDetailToAccountDetailsJpa(AccountDetailJpa accountDetail);
+
+    @SubclassMapping(source = CreditCard.class, target = CreditCardApi.class)
+    @SubclassMapping(source = BankAccount.class, target = BankAccountApi.class)
+    AccountDetailApi accountDetailToAccountDetailsApi(AccountDetail accountDetail);
+
+    List<AccountDetail> accountDetailsJpaToAccountDetails(Collection<AccountDetailJpa> accountDetails);
 
 }

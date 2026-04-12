@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS crypto_balance(
 
 CREATE TABLE IF NOT EXISTS account_details(
     id serial not null,
+    bank_name varchar(255),
     account_id bigint,
     primary key(id)
 );
@@ -69,7 +70,6 @@ CREATE TABLE IF NOT EXISTS credit_cards(
 CREATE TABLE IF NOT EXISTS bank_accounts(
     id serial not null,
     account varchar(255),
-    bank_name varchar(255),
     primary key(id)
 );
 

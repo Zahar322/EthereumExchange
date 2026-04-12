@@ -8,5 +8,4 @@ import lombok.Setter;
 public class BankAccount extends AccountDetail {
 
     private String bankAccount;
-    private String bankName;
 }

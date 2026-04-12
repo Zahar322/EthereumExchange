@@ -24,6 +24,7 @@ public class NetworkAction implements Action<UserState, EventType> {
 
     @Override
     public void execute(StateContext<UserState, EventType> context) {
+        log.info("process network action");
         List<CryptoNetworkApi> cryptoNetworks = cryptoNetworkService.getCryptoNetwork();
         Result result = new NetworkResult(message, cryptoNetworks);
         context.getExtendedState().getVariables().put(RESULT, result);

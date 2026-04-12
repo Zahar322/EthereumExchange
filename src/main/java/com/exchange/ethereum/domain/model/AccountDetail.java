@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @JsonTypeInfo(
@@ -14,7 +16,8 @@ import lombok.Setter;
         @JsonSubTypes.Type(value = BankAccount.class, name = "bankAccount"),
         @JsonSubTypes.Type(value = CreditCard.class, name = "creditCard")
 })
-public abstract class AccountDetail {
+public abstract class AccountDetail implements Serializable {
 
     private Long id;
+    private String bankName;
 }

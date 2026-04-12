@@ -15,6 +15,4 @@ public class BankAccountJpa extends AccountDetailJpa {
 
     @Column(name = "account")
     private String bankAccount;
-    @Column(name = "bank_name")
-    private String bankName;
 }

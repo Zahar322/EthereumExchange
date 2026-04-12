@@ -22,4 +22,11 @@ public class CryptoCurrencyService {
                 .map(cryptoCurrencyMapper::cryptoCurrencyToCryptoCurrencyApi)
                 .collect(Collectors.toList());
     }
+
+    public CryptoCurrencyApi findById(Long id) {
+        return cryptoCurrencyRepository.findById(id)
+                .map(cryptoCurrencyMapper::cryptoCurrencyJpaToCryptoCurrency)
+                .map(cryptoCurrencyMapper::cryptoCurrencyToCryptoCurrencyApi)
+                .orElseThrow(() -> new IllegalStateException(String.format("crypto currency not found with %s", id)));
+    }
 }

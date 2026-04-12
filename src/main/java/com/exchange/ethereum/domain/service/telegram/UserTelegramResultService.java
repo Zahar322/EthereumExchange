@@ -1,7 +1,8 @@
-package com.exchange.ethereum.domain.service;
+package com.exchange.ethereum.domain.service.telegram;
 
 import com.exchange.ethereum.domain.model.statemachine.result.Result;
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
+import com.exchange.ethereum.domain.service.telegram.BaseTelegramResultService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.telegram.telegrambots.meta.api.methods.BotApiMethod;

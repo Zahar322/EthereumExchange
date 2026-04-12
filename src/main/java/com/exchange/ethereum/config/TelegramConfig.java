@@ -1,7 +1,7 @@
 package com.exchange.ethereum.config;
 
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
-import com.exchange.ethereum.domain.service.BaseTelegramResultService;
+import com.exchange.ethereum.domain.service.telegram.BaseTelegramResultService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

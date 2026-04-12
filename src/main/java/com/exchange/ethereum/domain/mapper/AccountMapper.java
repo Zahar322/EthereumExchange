@@ -5,7 +5,7 @@ import com.exchange.ethereum.jpa.model.AccountJpa;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", uses = {CryptoCurrencyAccountMapper.class})
+@Mapper(componentModel = "spring", uses = {CryptoCurrencyAccountMapper.class, AccountDetailMapper.class})
 public interface AccountMapper {
 
     @Mapping(target = "cryptoAccounts", source = "cryptoCurrencyAccounts")

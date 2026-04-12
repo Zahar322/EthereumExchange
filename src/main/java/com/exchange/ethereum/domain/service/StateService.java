@@ -39,7 +39,7 @@ public class StateService {
         stateMachine.getExtendedState().getVariables().put(EVENT_KEY, event);
         Result result = null;
         try {
-            stateMachine.sendEvent(just(withPayload(event.getEventType()).build())).subscribe();
+            stateMachine.sendEvent(just(withPayload(event.getEventType()).build())).blockLast();
             if (stateMachine.getExtendedState().getVariables().containsKey(HAS_ERROR_KEY)) {
                 Throwable error = (Throwable) stateMachine.getExtendedState().getVariables().get(ERROR_KEY);
                 log.error("State machine had an exception when transition executed for session {}. Event {}",

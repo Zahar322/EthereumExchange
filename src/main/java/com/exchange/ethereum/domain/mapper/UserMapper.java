@@ -5,7 +5,7 @@ import com.exchange.ethereum.domain.model.User;
 import com.exchange.ethereum.jpa.model.UserJpa;
 import org.mapstruct.Mapper;
 
-@Mapper(componentModel = "spring", uses = {AccountMapper.class, CryptoBalanceMapper.class})
+@Mapper(componentModel = "spring", uses = {AccountMapper.class, CryptoBalanceMapper.class, AccountDetailMapper.class})
 public interface UserMapper {
 
     User userJpaToUser(UserJpa user);

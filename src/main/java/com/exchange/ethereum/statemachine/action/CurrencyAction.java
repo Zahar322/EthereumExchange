@@ -27,6 +27,7 @@ public class CurrencyAction implements Action<UserState, EventType> {
     @Override
     public void execute(StateContext<UserState, EventType> context) {
         Event event = (Event) context.getExtendedState().getVariables().get(EVENT_KEY);
+        log.info("process currency action, event type {}", event.getEventType());
         List<CryptoCurrencyApi> currencies = cryptoCurrencyService.findAllByNetworkId(event.getEntityId());
         Result result = new CurrencyResult(message, currencies);
         context.getExtendedState().getVariables().put(RESULT, result);

@@ -1,4 +1,4 @@
-package com.exchange.ethereum.domain.service;
+package com.exchange.ethereum.domain.service.telegram;
 
 import com.exchange.ethereum.api.model.CryptoCurrencyApi;
 import com.exchange.ethereum.domain.model.statemachine.event.BaseEvent;
@@ -45,7 +45,7 @@ public class CurrencyTelegramResultService extends BaseTelegramResultService {
     }
 
     private String toEvent(CryptoCurrencyApi cryptoCurrency) {
-        Event event = new BaseEvent(cryptoCurrency.getId(), EventType.EXCHANGE_CURRENCY);
+        Event event = new BaseEvent(cryptoCurrency.getId(), EventType.CRYPTO_CURRENCY);
         return toJson(event);
     }
 }

@@ -1,14 +1,24 @@
 package com.exchange.ethereum.domain.model.statemachine.event;
 
-public enum EventType {
+import java.io.Serializable;
+
+public enum EventType implements Serializable {
 
     INIT,
-    IDLE,
+    INPUT,
     BALANCE,
     START_EXCHANGE,
-    BUY_EXCHANGE,
-    SELL_EXCHANGE,
+    BUY,
+    SELL,
+    NETWORK,
     NETWORK_CURRENCY,
+    CRYPTO_CURRENCY,
+    ACCOUNT_DETAILS,
+    ADD_ACCOUNT_DETAILS,
+    ADD_CREDIT_CARD,
+    ADD_BANK_ACCOUNT,
+    CONFIRM_CREATE_ACCOUNT_DETAILS,
+    RETURN_SELL_OFFER,
     EXCHANGE_CURRENCY,
     OFFERS_LIST,
     CREATE_OFFER,

@@ -1,4 +1,4 @@
-package com.exchange.ethereum.domain.service;
+package com.exchange.ethereum.domain.service.telegram;
 
 import com.exchange.ethereum.api.model.CryptoNetworkApi;
 import com.exchange.ethereum.domain.model.statemachine.event.BaseEvent;
@@ -7,6 +7,7 @@ import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.result.NetworkResult;
 import com.exchange.ethereum.domain.model.statemachine.result.Result;
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
+import com.exchange.ethereum.domain.service.telegram.BaseTelegramResultService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.springframework.stereotype.Service;
@@ -46,7 +47,7 @@ public class NetworkTelegramResultService extends BaseTelegramResultService {
     }
 
     private String toEvent(CryptoNetworkApi cryptoNetwork) {
-        Event event = new BaseEvent(cryptoNetwork.getId(), EventType.NETWORK_CURRENCY);
+        Event event = new BaseEvent(cryptoNetwork.getId(), EventType.NETWORK);
         return toJson(event);
     }
 }

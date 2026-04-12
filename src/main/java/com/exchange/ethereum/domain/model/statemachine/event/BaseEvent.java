@@ -13,6 +13,11 @@ public class BaseEvent extends Event {
         super(eventType);
     }
 
+    public BaseEvent(String input, EventType eventType) {
+        super(input, eventType);
+    }
+
+
     public BaseEvent(Long entityId, EventType eventType) {
         super(entityId, eventType);
     }

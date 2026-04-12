@@ -1,6 +1,8 @@
 package com.exchange.ethereum.domain.model.statemachine.result;
 
-public abstract class Result {
+import java.io.Serializable;
+
+public abstract class Result implements Serializable {
 
     public abstract ResultType getResultType();
 }

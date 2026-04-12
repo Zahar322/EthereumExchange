@@ -3,16 +3,22 @@ package com.exchange.ethereum.statemachine.factory;
 import com.exchange.ethereum.domain.mapper.UserMapper;
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.UserState;
+import com.exchange.ethereum.domain.service.AccountDetailsService;
 import com.exchange.ethereum.domain.service.CryptoCurrencyService;
 import com.exchange.ethereum.domain.service.CryptoNetworkService;
 import com.exchange.ethereum.domain.service.OfferService;
 import com.exchange.ethereum.domain.service.UserService;
+import com.exchange.ethereum.statemachine.action.AccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.AddBankAccountAction;
+import com.exchange.ethereum.statemachine.action.CreateAccountDetailsAction;
 import com.exchange.ethereum.statemachine.action.CurrencyAction;
 import com.exchange.ethereum.statemachine.action.IdleAction;
 import com.exchange.ethereum.statemachine.action.InitAction;
 import com.exchange.ethereum.statemachine.action.MessageAction;
 import com.exchange.ethereum.statemachine.action.NetworkAction;
 import com.exchange.ethereum.statemachine.action.OfferAction;
+import com.exchange.ethereum.statemachine.action.PreviewAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.SelectAccountDetailsTypeAction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.statemachine.action.Action;
 import org.springframework.stereotype.Component;
@@ -26,6 +32,7 @@ public class ActionFactory {
     private final OfferService offerService;
     private final CryptoNetworkService cryptoNetworkService;
     private final CryptoCurrencyService cryptoCurrencyService;
+    private final AccountDetailsService accountDetailsService;
 
     public Action<UserState, EventType> init() {
         return new InitAction(userService);
@@ -47,7 +54,27 @@ public class ActionFactory {
         return new CurrencyAction(message, cryptoCurrencyService);
     }
 
+    public Action<UserState, EventType> accountDetails(String message) {
+        return new AccountDetailsAction(message, cryptoCurrencyService);
+    }
+
     public Action<UserState, EventType> offer(String message) {
         return new OfferAction(message, offerService);
+    }
+
+    public Action<UserState, EventType> selectAccountDetails(String message) {
+        return new SelectAccountDetailsTypeAction(message);
+    }
+
+    public Action<UserState, EventType> addBankAccount() {
+        return new AddBankAccountAction();
+    }
+
+    public Action<UserState, EventType> previewAccountDetails() {
+        return new PreviewAccountDetailsAction();
+    }
+
+    public Action<UserState, EventType> createAccountDetailsAction() {
+        return new CreateAccountDetailsAction(accountDetailsService);
     }
 }
