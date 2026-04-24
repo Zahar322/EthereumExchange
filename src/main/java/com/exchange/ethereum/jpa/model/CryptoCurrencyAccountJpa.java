@@ -15,6 +15,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
@@ -40,6 +41,10 @@ public class CryptoCurrencyAccountJpa {
     private AccountJpa account;
     @OneToMany(mappedBy = "cryptoAccount", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<CryptoBalanceJpa> cryptoBalances;
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     public void setCryptoBalances(Set<CryptoBalanceJpa> cryptoBalances) {
         if (cryptoBalances != null && !cryptoBalances.isEmpty()) {

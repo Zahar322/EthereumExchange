@@ -12,6 +12,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "crypto_currencies")
@@ -33,5 +34,9 @@ public class CryptoCurrencyJpa {
     private CryptoNetworkJpa cryptoNetwork;
     @OneToOne(mappedBy = "cryptoCurrency")
     private CryptoCurrencyRateJpa currencyRate;
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
 }

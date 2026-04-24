@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +17,8 @@ public class Account implements Serializable {
     private Long id;
     private List<CryptoCurrencyAccount> cryptoAccounts;
     private List<AccountDetail> accountDetails;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public List<CryptoCurrencyAccount> getCryptoAccounts() {
         if (cryptoAccounts == null) {

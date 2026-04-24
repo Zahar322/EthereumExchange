@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-@Mapper(componentModel = "spring", uses = {AccountMapper.class})
+@Mapper(componentModel = "spring", uses = {AccountMapper.class, AccountDetailMapper.class})
 public interface OfferMapper {
 
     @Mapping(ignore = true, target = "account", source = "account")

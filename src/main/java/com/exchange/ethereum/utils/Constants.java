@@ -3,6 +3,7 @@ package com.exchange.ethereum.utils;
 import com.exchange.ethereum.domain.model.statemachine.event.EventType;
 import com.exchange.ethereum.domain.model.statemachine.result.ResultType;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.ADD_ACCOUNT_DETAILS;
@@ -27,6 +28,7 @@ public class Constants {
             CREATE_OFFER,
             ADD_ACCOUNT_DETAILS,
             START_CREATE_ACCOUNT_DETAILS);
+    public static final BigDecimal HUNDRED = new BigDecimal("100");
 
     public static final class TelegramButtons {
 
@@ -78,6 +80,7 @@ public class Constants {
                 "Держатель карты: %s \n" +
                 "Название банка: %s \n";
         public static final String CONFIRM_MESSAGE = "Подтвердить";
+        public static final String CANCEL_MESSAGE = "Отменить";
         public static final String RETURN_MESSAGE = "Вернуться к %s";
         public static final String OFFER_RETURN_MESSAGE = "размещению объявления";
         public static final String CREATE_CREDIT_CARD_SUCCESS_MESSAGE = "\uD83D\uDCB3 Банковская карта. \n" +
@@ -90,5 +93,26 @@ public class Constants {
                 "Название банка: %s \n" +
                 "Успешно добавлен";
 
+        public static final String CREATE_OFFER_SETUP_PRICE_MESSAGE = "\uD83D\uDCB0 Укажи цену %s в $. \n" +
+                "В виде фиксированного числа например 123.45 \n" +
+                "или процента от биржевого курса +7%%, -5.3%% \n" +
+                "или разницы от биржевого курса +100, -500 \n" +
+                "текущий курс %s составляет - %s$. \n" +
+                "Текущий курс не является фиксированной величиной и может меняться. \n" +
+                "";
+
+        public static final String CREATE_OFFER_SETUP_PRICE_LIMIT_MESSAGE = "\uD83D\uDCB0 Цена твоего объявления %s/USD составит %s$. \n" +
+                "Укажи минимальную и максимальную сумму продажи в формате 1-1000 \n";
+
+        public static final String CREATE_OFFER_PREVIEW_MESSAGE = "\uD83D\uDCB0 Продажа %s за USD. \n" +
+                "Цена: %s$. \n" +
+                "Способ оплаты: %s. \n" +
+                "Мин и макс сумма сделки от %s до %s$. \n";
+
+        public static final String CREATE_OFFER_SUCCESS_MESSAGE = "Объявление успешно создано. \n" +
+                "Продажа %s за USD. \n" +
+                "Цена: %s$. \n" +
+                "Способ оплаты: %s. \n" +
+                "Мин и макс сумма сделки от %s до %s$. \n";
     }
 }

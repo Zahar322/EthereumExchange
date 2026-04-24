@@ -11,6 +11,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
@@ -26,4 +27,8 @@ public class CryptoNetworkJpa {
     private String name;
     @OneToMany(mappedBy = "cryptoNetwork", fetch = FetchType.LAZY)
     private Set<CryptoCurrencyJpa> cryptoCurrencies;
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }

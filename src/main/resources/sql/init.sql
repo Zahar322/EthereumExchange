@@ -1,18 +1,24 @@
 CREATE TABLE IF NOT EXISTS users(
     id serial not null,
     telegram_id bigint,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
 CREATE TABLE IF NOT EXISTS accounts(
     id serial not null,
     user_id bigint,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
 CREATE TABLE IF NOT EXISTS crypto_networks(
     id serial not null,
     name varchar(64),
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -22,6 +28,8 @@ CREATE TABLE IF NOT EXISTS crypto_currencies(
     symbol varchar(64),
     decimals int,
     crypto_network_id bigint,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -32,6 +40,8 @@ CREATE TABLE IF NOT EXISTS crypto_currency_accounts(
     address varchar(64),
     crypto_network_id bigint,
     account_id bigint,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -42,6 +52,8 @@ CREATE TABLE IF NOT EXISTS crypto_currency_rates(
     currency_from varchar(64),
     currency_to varchar(64),
     rate double precision,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -50,6 +62,8 @@ CREATE TABLE IF NOT EXISTS crypto_balance(
     crypto_currency_id bigint not null,
     crypto_account_id bigint not null,
     balance bigint not null,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -57,6 +71,8 @@ CREATE TABLE IF NOT EXISTS account_details(
     id serial not null,
     bank_name varchar(255),
     account_id bigint,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
     primary key(id)
 );
 
@@ -75,15 +91,36 @@ CREATE TABLE IF NOT EXISTS bank_accounts(
 
 CREATE TABLE IF NOT EXISTS offers(
     id serial not null,
+    account_details_id bigint not null,
     account_id bigint not null,
     crypto_currency_id bigint not null,
+    type varchar(255),
     price double precision,
     min_limit double precision,
-    max_limit double precision
+    max_limit double precision,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
+    primary key(id)
 );
 
+alter table crypto_currency_accounts add constraint fk_crypto_currency_accounts_crypto_network_id foreign key (crypto_network_id) references crypto_networks(id);
+alter table crypto_currency_accounts add constraint fk_crypto_currency_accounts_account_id foreign key (account_id) references accounts(id);
+alter table crypto_balance add constraint fk_crypto_balance_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
+alter table crypto_balance add constraint fk_crypto_balance_crypto_account_id foreign key (crypto_account_id) references crypto_currency_accounts(id);
+alter table crypto_currency_rates add constraint fk_crypto_currency_rates_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
+alter table crypto_currencies add constraint fk_crypto_currencies_crypto_network_id foreign key (crypto_network_id) references crypto_networks(id);
+alter table accounts add constraint fk_accounts_user_id foreign key (user_id) references users(id);
 alter table credit_cards add constraint fk_credit_cards_id foreign key (id) references account_details(id);
 alter table bank_accounts add constraint fk_bank_accounts_id foreign key (id) references account_details(id);
+alter table account_details add constraint fk_account_details_account_id foreign key (account_id) references accounts(id);
+alter table offers add constraint fk_offers_account_id foreign key (account_id) references accounts(id);
+alter table offers add constraint fk_offers_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
+
+create index if not exists idx_accounts_user_id on accounts (user_id);
+create index if not exists idx_crypto_currency_accounts_account_id on crypto_currency_accounts (account_id);
+create index if not exists idx_crypto_balance_crypto_account_id on crypto_balance (crypto_account_id);
+create index if not exists idx_account_details_account_id on account_details (account_id);
+create index if not exists idx_offers_account_id on offers (account_id);
 
 insert into crypto_networks(name) values('ethereum');
 insert into crypto_networks(name) values('arbitrum');

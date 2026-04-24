@@ -19,12 +19,15 @@ import org.springframework.statemachine.service.DefaultStateMachineService;
 import org.springframework.statemachine.service.StateMachineService;
 
 import static com.exchange.ethereum.domain.model.statemachine.UserState.ADD_BANK_NAME;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.CONFIRM_OFFER;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_BANK_ACCOUNT;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_CREDIT_CARD;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_OFFER;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.IDLE;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.PREVIEW_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.SELL;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.SETUP_OFFER_LIMIT;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CHOOSE_ACCOUNT_DETAILS_TYPE_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CREATE_OFFER_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CREATE_OFFER_SELL_MESSAGE;
@@ -80,6 +83,8 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .state(CREATE_BANK_ACCOUNT)
                 .state(ADD_BANK_NAME)
                 .state(PREVIEW_ACCOUNT_DETAILS)
+                .state(CONFIRM_OFFER)
+                .state(SETUP_OFFER_LIMIT)
                 .choice(UserState.FINISHED);
     }
 
@@ -132,10 +137,10 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .source(UserState.EXCHANGE).event(EventType.CREATE_OFFER).target(CREATE_OFFER)
                 .action(actionFactory.message(START_OFFER_MESSAGE))
 
-                .and()
-                .withExternal()
-                .source(UserState.CREATE_OFFER).event(EventType.INPUT).target(UserState.IDLE)
-                .action(actionFactory.idle())
+//                .and()
+//                .withExternal()
+//                .source(UserState.CONFIRM_OFFER).event(EventType.INPUT).target(UserState.IDLE)
+//                .action(actionFactory.idle())
 
                 .and()
                 .withInternal()
@@ -181,6 +186,26 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .withInternal()
                 .source(UserState.PREVIEW_ACCOUNT_DETAILS).event(EventType.CONFIRM_CREATE_ACCOUNT_DETAILS)
                 .action(actionFactory.createAccountDetailsAction())
+
+                .and()
+                .withExternal()
+                .source(UserState.CREATE_OFFER).event(EventType.ACCOUNT_DETAILS).target(CREATE_OFFER)
+                .action(actionFactory.selectOfferAccountDetails())
+
+                .and()
+                .withExternal()
+                .source(UserState.CREATE_OFFER).event(EventType.INPUT).target(SETUP_OFFER_LIMIT)
+                .action(actionFactory.setupOfferPriceAction())
+
+                .and()
+                .withExternal()
+                .source(SETUP_OFFER_LIMIT).event(EventType.INPUT).target(CONFIRM_OFFER)
+                .action(actionFactory.setupOfferPriceLimit())
+
+                .and()
+                .withExternal()
+                .source(CONFIRM_OFFER).event(EventType.CONFIRM_OFFER).target(IDLE)
+                .action(actionFactory.createOffer())
 
                 .and()
                 .withExternal()

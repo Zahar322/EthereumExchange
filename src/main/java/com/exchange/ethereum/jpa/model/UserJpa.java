@@ -11,6 +11,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
@@ -25,6 +26,10 @@ public class UserJpa {
     private Long telegramId;
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private AccountJpa account;
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     public void setAccount(AccountJpa account) {
         if (account == null) {

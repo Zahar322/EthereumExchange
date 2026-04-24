@@ -30,4 +30,10 @@ public class CurrencyRateService {
     public void saveAll(List<CryptoCurrencyRateJpa> rates) {
         repository.saveAll(rates);
     }
+
+    public CurrencyRate findByCryptoCurrencyId(long cryptoCurrencyId) {
+        return repository.findByCryptoCurrency_Id(cryptoCurrencyId)
+                .map(rateMapper::cryptoCurrencyRateToCurrencyRate)
+                .orElseThrow(() -> new IllegalStateException(String.format("Currency rate not found by currency id %s", cryptoCurrencyId)));
+    }
 }

@@ -13,6 +13,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "crypto_balance")
@@ -31,4 +32,8 @@ public class CryptoBalanceJpa {
     private CryptoCurrencyJpa cryptoCurrency;
     @Column(name = "balance")
     private BigDecimal balance;
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }

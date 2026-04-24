@@ -28,4 +28,10 @@ public class AccountDetailsService {
         accountDetailJpa.setAccount(userJpa.getAccount());
         accountDetailRepository.save(accountDetailJpa);
     }
+
+    public AccountDetail findByIdAndAccountId(long accountId, long id) {
+        return accountDetailRepository.findByAccount_IdAndId(accountId, id)
+                .map(accountDetailMapper::accountDetailToAccountDetailsJpa)
+                .orElseThrow(() -> new IllegalStateException(String.format("Account details not found with id %s, accountId %s", id, accountId)));
+    }
 }

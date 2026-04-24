@@ -6,11 +6,13 @@ import com.exchange.ethereum.domain.model.statemachine.UserState;
 import com.exchange.ethereum.domain.service.AccountDetailsService;
 import com.exchange.ethereum.domain.service.CryptoCurrencyService;
 import com.exchange.ethereum.domain.service.CryptoNetworkService;
+import com.exchange.ethereum.domain.service.CurrencyRateService;
 import com.exchange.ethereum.domain.service.OfferService;
 import com.exchange.ethereum.domain.service.UserService;
 import com.exchange.ethereum.statemachine.action.AccountDetailsAction;
 import com.exchange.ethereum.statemachine.action.AddBankAccountAction;
 import com.exchange.ethereum.statemachine.action.CreateAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.CreateOfferAction;
 import com.exchange.ethereum.statemachine.action.CurrencyAction;
 import com.exchange.ethereum.statemachine.action.IdleAction;
 import com.exchange.ethereum.statemachine.action.InitAction;
@@ -19,6 +21,9 @@ import com.exchange.ethereum.statemachine.action.NetworkAction;
 import com.exchange.ethereum.statemachine.action.OfferAction;
 import com.exchange.ethereum.statemachine.action.PreviewAccountDetailsAction;
 import com.exchange.ethereum.statemachine.action.SelectAccountDetailsTypeAction;
+import com.exchange.ethereum.statemachine.action.SelectOfferAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.SetupOfferPriceAction;
+import com.exchange.ethereum.statemachine.action.SetupOfferPriceLimit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.statemachine.action.Action;
 import org.springframework.stereotype.Component;
@@ -33,6 +38,7 @@ public class ActionFactory {
     private final CryptoNetworkService cryptoNetworkService;
     private final CryptoCurrencyService cryptoCurrencyService;
     private final AccountDetailsService accountDetailsService;
+    private final CurrencyRateService currencyRateService;
 
     public Action<UserState, EventType> init() {
         return new InitAction(userService);
@@ -76,5 +82,21 @@ public class ActionFactory {
 
     public Action<UserState, EventType> createAccountDetailsAction() {
         return new CreateAccountDetailsAction(accountDetailsService);
+    }
+
+    public Action<UserState, EventType> selectOfferAccountDetails() {
+        return new SelectOfferAccountDetailsAction(currencyRateService, accountDetailsService);
+    }
+
+    public Action<UserState, EventType> setupOfferPriceAction() {
+        return new SetupOfferPriceAction(currencyRateService);
+    }
+
+    public Action<UserState, EventType> setupOfferPriceLimit() {
+        return new SetupOfferPriceLimit(currencyRateService);
+    }
+
+    public Action<UserState, EventType> createOffer() {
+        return new CreateOfferAction(offerService, currencyRateService);
     }
 }

@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -21,4 +22,6 @@ public class CryptoCurrencyAccount implements Serializable {
     private String address;
     private CryptoNetwork cryptoNetwork;
     private List<CryptoBalance> balances;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

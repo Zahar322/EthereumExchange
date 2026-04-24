@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -20,4 +21,6 @@ public abstract class AccountDetail implements Serializable {
 
     private Long id;
     private String bankName;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

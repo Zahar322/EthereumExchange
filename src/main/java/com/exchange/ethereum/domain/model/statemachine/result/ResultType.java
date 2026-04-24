@@ -12,5 +12,7 @@ public enum ResultType {
     MESSAGE,
     NETWORK,
     CURRENCY,
-    OFFERS
+    OFFERS,
+    PREVIEW_OFFER,
+    SAVE_OFFER
 }
