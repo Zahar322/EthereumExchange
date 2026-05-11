@@ -13,6 +13,7 @@ import org.web3j.tx.gas.DefaultGasProvider;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -43,6 +44,7 @@ public class CurrencyRateSchedulerService {
             BigDecimal rate = getCryptoCurrencyRate(currencyRate, credentials);
             log.info("get currency rate {} - {}, rate {}", currencyRate.getFrom(), currencyRate.getTo(), rate);
             ofNullable(rate).ifPresent(currencyRate::setRate);
+            currencyRate.setUpdatedAt(LocalDateTime.now());
         }
         currencyRateService.saveAll(currencyRates);
     }
