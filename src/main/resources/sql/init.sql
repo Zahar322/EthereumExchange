@@ -98,6 +98,33 @@ CREATE TABLE IF NOT EXISTS offers(
     price double precision,
     min_limit double precision,
     max_limit double precision,
+    status varchar(255) not null default 'ACTIVE',
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
+    primary key(id)
+);
+
+CREATE TABLE IF NOT EXISTS deals(
+    id serial not null,
+    offer_id bigint not null,
+    buyer_account_id bigint not null,
+    seller_account_id bigint not null,
+    crypto_currency_id bigint not null,
+    price double precision,
+    crypto_amount double precision,
+    fiat_amount double precision,
+    status varchar(255) not null,
+    created_at timestamp not null default CURRENT_TIMESTAMP,
+    updated_at timestamp,
+    primary key(id)
+);
+
+CREATE TABLE IF NOT EXISTS escrow(
+    id serial not null,
+    deal_id bigint not null,
+    crypto_currency_id bigint not null,
+    amount double precision,
+    status varchar(255) not null,
     created_at timestamp not null default CURRENT_TIMESTAMP,
     updated_at timestamp,
     primary key(id)
@@ -115,12 +142,23 @@ alter table bank_accounts add constraint fk_bank_accounts_id foreign key (id) re
 alter table account_details add constraint fk_account_details_account_id foreign key (account_id) references accounts(id);
 alter table offers add constraint fk_offers_account_id foreign key (account_id) references accounts(id);
 alter table offers add constraint fk_offers_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
+alter table offers add constraint fk_offers_account_details_id foreign key (account_details_id) references account_details(id);
+alter table deals add constraint fk_deals_offer_id foreign key (offer_id) references offers(id);
+alter table deals add constraint fk_deals_buyer_account_id foreign key (buyer_account_id) references accounts(id);
+alter table deals add constraint fk_deals_seller_account_id foreign key (seller_account_id) references accounts(id);
+alter table deals add constraint fk_deals_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
+alter table escrow add constraint fk_escrow_deal_id foreign key (deal_id) references deals(id);
+alter table escrow add constraint fk_escrow_crypto_currency_id foreign key (crypto_currency_id) references crypto_currencies(id);
 
 create index if not exists idx_accounts_user_id on accounts (user_id);
 create index if not exists idx_crypto_currency_accounts_account_id on crypto_currency_accounts (account_id);
 create index if not exists idx_crypto_balance_crypto_account_id on crypto_balance (crypto_account_id);
 create index if not exists idx_account_details_account_id on account_details (account_id);
 create index if not exists idx_offers_account_id on offers (account_id);
+create index if not exists idx_deals_buyer_account_id on deals (buyer_account_id);
+create index if not exists idx_deals_seller_account_id on deals (seller_account_id);
+create index if not exists idx_deals_offer_id on deals (offer_id);
+create index if not exists idx_escrow_deal_id on escrow (deal_id);
 
 insert into crypto_networks(name) values('ethereum');
 insert into crypto_networks(name) values('arbitrum');

@@ -13,6 +13,10 @@ public enum ResultType {
     NETWORK,
     CURRENCY,
     OFFERS,
+    BUY_OFFERS,
     PREVIEW_OFFER,
+    PREVIEW_DEAL,
+    DEAL,
+    REPORT,
     SAVE_OFFER
 }

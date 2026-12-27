@@ -29,7 +29,8 @@ public class OfferAction implements Action<UserState, EventType> {
         log.info("process offer action");
         User user = (User) context.getExtendedState().getVariables().get(USER);
         List<OfferApi> offers = offerService.findAllByAccountId(user.getAccount().getId());
-        Result result = new OfferResult(message, offers);
+        String resultMessage = offers.isEmpty() ? message : "📋 Мои объявления";
+        Result result = new OfferResult(resultMessage, offers);
         context.getExtendedState().getVariables().put(RESULT, result);
     }
 }

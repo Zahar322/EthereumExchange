@@ -63,9 +63,8 @@ public class SetupOfferPriceAction implements Action<UserState, EventType> {
             offer.setType(PERCENTAGE);
             offer.setPrice(new BigDecimal(percent));
         } else if (input.startsWith("+") || input.startsWith("-")) {
-            String money = input.substring(1);
             offer.setType(MONEY);
-            offer.setPrice(new BigDecimal(money));
+            offer.setPrice(new BigDecimal(input.replace("+", "")));
         } else {
             offer.setType(FIX);
             offer.setPrice(new BigDecimal(input));

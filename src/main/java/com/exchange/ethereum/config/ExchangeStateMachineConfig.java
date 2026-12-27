@@ -19,25 +19,35 @@ import org.springframework.statemachine.service.DefaultStateMachineService;
 import org.springframework.statemachine.service.StateMachineService;
 
 import static com.exchange.ethereum.domain.model.statemachine.UserState.ADD_BANK_NAME;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.BUY;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.BUY_OFFERS;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CONFIRM_OFFER;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_BANK_ACCOUNT;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_CREDIT_CARD;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.CREATE_OFFER;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.DEAL_CONFIRM;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.IDLE;
+import static com.exchange.ethereum.domain.model.statemachine.UserState.OFFER_AMOUNT;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.PREVIEW_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.SELL;
 import static com.exchange.ethereum.domain.model.statemachine.UserState.SETUP_OFFER_LIMIT;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.BUY_CHOOSE_CURRENCY_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.BUY_CHOOSE_NETWORK_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.BUY_OFFER_SELECTED_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.BUY_OFFERS_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CHOOSE_ACCOUNT_DETAILS_TYPE_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CREATE_OFFER_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CREATE_OFFER_SELL_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.CREATE_OFFER_SELL_NETWORK_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.DEAL_DRAFT_CANCELLED_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.ENTER_BANK_ACCOUNT_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.ENTER_CREDIT_CARD_NUMBER_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_GREETINGS_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_SELL_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.EXCHANGE_SELL_NETWORK_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.NO_OFFERS_MESSAGE;
+import static com.exchange.ethereum.utils.Constants.TelegramMessages.OFFER_DRAFT_CANCELLED_MESSAGE;
 import static com.exchange.ethereum.utils.Constants.TelegramMessages.START_OFFER_MESSAGE;
 
 @Slf4j
@@ -76,6 +86,10 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
                 .state(UserState.IDLE)
                 .state(UserState.WORKING)
                 .state(UserState.EXCHANGE)
+                .state(BUY)
+                .state(BUY_OFFERS)
+                .state(OFFER_AMOUNT)
+                .state(DEAL_CONFIRM)
                 .state(SELL)
                 .state(CREATE_OFFER)
                 .state(CREATE_ACCOUNT_DETAILS)
@@ -91,110 +105,265 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
     @Override
     public void configure(StateMachineTransitionConfigurer<UserState, EventType> transitions) throws Exception {
         transitions.withExternal()
-                .source(UserState.IDLE).event(EventType.INIT).target(UserState.INIT)
+                .source(IDLE).event(EventType.INIT).target(UserState.INIT)
                 .action(actionFactory.init())
                 .and()
                 .withExternal()
-                .source(UserState.INIT).event(EventType.INPUT).target(UserState.IDLE)
+                .source(UserState.INIT).event(EventType.INPUT).target(IDLE)
                 .action(actionFactory.idle())
                 .and()
                 .withExternal()
-                .source(UserState.IDLE).event(EventType.INPUT).target(UserState.IDLE)
+                .source(IDLE).event(EventType.INPUT).target(IDLE)
                 .action(actionFactory.idle())
 
                 .and()
                 .withExternal()
-                .source(UserState.IDLE).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .source(IDLE).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
                 .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.EXCHANGE).event(EventType.INPUT).target(UserState.IDLE)
-                .action(actionFactory.idle())
+                .source(UserState.EXCHANGE).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.SELL).event(EventType.INPUT).target(UserState.IDLE)
+                .source(UserState.EXCHANGE).event(EventType.INPUT).target(IDLE)
                 .action(actionFactory.idle())
 
+                // EXCHANGE -> SELL branch
                 .and()
                 .withExternal()
                 .source(UserState.EXCHANGE).event(EventType.SELL).target(SELL)
                 .action(actionFactory.cryptoNetwork(EXCHANGE_SELL_NETWORK_MESSAGE))
 
                 .and()
+                .withExternal()
+                .source(SELL).event(EventType.INPUT).target(IDLE)
+                .action(actionFactory.idle())
+
+                .and()
+                .withExternal()
+                .source(SELL).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
                 .withInternal()
-                .source(UserState.SELL).event(EventType.CRYPTO_CURRENCY)
+                .source(SELL).event(EventType.NETWORK)
                 .action(actionFactory.cryptoCurrency(EXCHANGE_SELL_MESSAGE))
 
+                .and()
+                .withExternal()
+                .source(SELL).event(EventType.CRYPTO_CURRENCY).target(CREATE_OFFER)
+                .action(actionFactory.accountDetails(CREATE_OFFER_ACCOUNT_DETAILS))
+
+                // EXCHANGE -> BUY branch
+                .and()
+                .withExternal()
+                .source(UserState.EXCHANGE).event(EventType.BUY).target(BUY)
+                .action(actionFactory.cryptoNetwork(BUY_CHOOSE_NETWORK_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(BUY).event(EventType.INPUT).target(IDLE)
+                .action(actionFactory.idle())
+
+                .and()
+                .withExternal()
+                .source(BUY).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
+                .withInternal()
+                .source(BUY).event(EventType.NETWORK)
+                .action(actionFactory.cryptoCurrency(BUY_CHOOSE_CURRENCY_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(BUY).event(EventType.CRYPTO_CURRENCY).target(BUY_OFFERS)
+                .action(actionFactory.buyOffers(BUY_OFFERS_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(BUY_OFFERS).event(EventType.INPUT).target(IDLE)
+                .action(actionFactory.idle())
+
+                .and()
+                .withExternal()
+                .source(BUY_OFFERS).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(BUY_OFFERS).event(EventType.BUY_OFFER).target(OFFER_AMOUNT)
+                .action(actionFactory.selectBuyOffer(BUY_OFFER_SELECTED_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(OFFER_AMOUNT).event(EventType.INPUT).target(DEAL_CONFIRM)
+                .action(actionFactory.prepareDealPreview())
+
+                .and()
+                .withExternal()
+                .source(OFFER_AMOUNT).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(OFFER_AMOUNT).event(EventType.CANCEL_OFFER).target(IDLE)
+                .action(actionFactory.message(DEAL_DRAFT_CANCELLED_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(DEAL_CONFIRM).event(EventType.INPUT).target(DEAL_CONFIRM)
+                .action(actionFactory.prepareDealPreview())
+
+                .and()
+                .withExternal()
+                .source(DEAL_CONFIRM).event(EventType.START_EXCHANGE).target(UserState.EXCHANGE)
+                .action(actionFactory.message(EXCHANGE_GREETINGS_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(DEAL_CONFIRM).event(EventType.CONFIRM_DEAL).target(IDLE)
+                .action(actionFactory.createDeal())
+
+                .and()
+                .withExternal()
+                .source(DEAL_CONFIRM).event(EventType.CANCEL_OFFER).target(IDLE)
+                .action(actionFactory.message(DEAL_DRAFT_CANCELLED_MESSAGE))
+
+                // My offers / report
                 .and()
                 .withInternal()
                 .source(UserState.EXCHANGE).event(EventType.OFFERS_LIST)
                 .action(actionFactory.offer(NO_OFFERS_MESSAGE))
 
                 .and()
+                .withInternal()
+                .source(IDLE).event(EventType.OFFERS_LIST)
+                .action(actionFactory.offer(NO_OFFERS_MESSAGE))
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.REPORT)
+                .action(actionFactory.report())
+
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.REPORT)
+                .action(actionFactory.report())
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.CANCEL_OFFER)
+                .action(actionFactory.cancelOffer())
+
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.CANCEL_OFFER)
+                .action(actionFactory.cancelOffer())
+
+                // Deal callbacks
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.OPEN_DEAL)
+                .action(actionFactory.openDeal())
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.OPEN_DEAL)
+                .action(actionFactory.openDeal())
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.BUYER_PAID)
+                .action(actionFactory.buyerPaid())
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.BUYER_PAID)
+                .action(actionFactory.buyerPaid())
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.SELLER_RELEASE)
+                .action(actionFactory.sellerRelease())
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.SELLER_RELEASE)
+                .action(actionFactory.sellerRelease())
+
+                .and()
+                .withInternal()
+                .source(UserState.EXCHANGE).event(EventType.CANCEL_DEAL)
+                .action(actionFactory.cancelDeal())
+                .and()
+                .withInternal()
+                .source(IDLE).event(EventType.CANCEL_DEAL)
+                .action(actionFactory.cancelDeal())
+
+                .and()
                 .withExternal()
                 .source(UserState.EXCHANGE).event(EventType.CREATE_OFFER).target(CREATE_OFFER)
                 .action(actionFactory.message(START_OFFER_MESSAGE))
 
-//                .and()
-//                .withExternal()
-//                .source(UserState.CONFIRM_OFFER).event(EventType.INPUT).target(UserState.IDLE)
-//                .action(actionFactory.idle())
+                .and()
+                .withExternal()
+                .source(IDLE).event(EventType.CREATE_OFFER).target(CREATE_OFFER)
+                .action(actionFactory.message(START_OFFER_MESSAGE))
 
                 .and()
                 .withInternal()
-                .source(UserState.CREATE_OFFER).event(EventType.SELL)
+                .source(CREATE_OFFER).event(EventType.SELL)
                 .action(actionFactory.cryptoNetwork(CREATE_OFFER_SELL_NETWORK_MESSAGE))
 
                 .and()
                 .withInternal()
-                .source(UserState.CREATE_OFFER).event(EventType.NETWORK)
+                .source(CREATE_OFFER).event(EventType.NETWORK)
                 .action(actionFactory.cryptoCurrency(CREATE_OFFER_SELL_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_OFFER).event(EventType.CRYPTO_CURRENCY).target(CREATE_OFFER)
+                .source(CREATE_OFFER).event(EventType.CRYPTO_CURRENCY).target(CREATE_OFFER)
                 .action(actionFactory.accountDetails(CREATE_OFFER_ACCOUNT_DETAILS))
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_OFFER).event(EventType.ADD_ACCOUNT_DETAILS).target(CREATE_ACCOUNT_DETAILS)
+                .source(CREATE_OFFER).event(EventType.ADD_ACCOUNT_DETAILS).target(CREATE_ACCOUNT_DETAILS)
                 .action(actionFactory.message(CHOOSE_ACCOUNT_DETAILS_TYPE_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_ACCOUNT_DETAILS).event(EventType.ADD_CREDIT_CARD).target(CREATE_CREDIT_CARD)
+                .source(CREATE_ACCOUNT_DETAILS).event(EventType.ADD_CREDIT_CARD).target(CREATE_CREDIT_CARD)
                 .action(actionFactory.selectAccountDetails(ENTER_CREDIT_CARD_NUMBER_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_ACCOUNT_DETAILS).event(EventType.ADD_BANK_ACCOUNT).target(CREATE_BANK_ACCOUNT)
+                .source(CREATE_ACCOUNT_DETAILS).event(EventType.ADD_BANK_ACCOUNT).target(CREATE_BANK_ACCOUNT)
                 .action(actionFactory.selectAccountDetails(ENTER_BANK_ACCOUNT_MESSAGE))
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_BANK_ACCOUNT).event(EventType.INPUT).target(ADD_BANK_NAME)
+                .source(CREATE_BANK_ACCOUNT).event(EventType.INPUT).target(ADD_BANK_NAME)
                 .action(actionFactory.addBankAccount())
 
                 .and()
                 .withExternal()
-                .source(UserState.ADD_BANK_NAME).event(EventType.INPUT).target(PREVIEW_ACCOUNT_DETAILS)
+                .source(ADD_BANK_NAME).event(EventType.INPUT).target(PREVIEW_ACCOUNT_DETAILS)
                 .action(actionFactory.previewAccountDetails())
 
                 .and()
                 .withInternal()
-                .source(UserState.PREVIEW_ACCOUNT_DETAILS).event(EventType.CONFIRM_CREATE_ACCOUNT_DETAILS)
+                .source(PREVIEW_ACCOUNT_DETAILS).event(EventType.CONFIRM_CREATE_ACCOUNT_DETAILS)
                 .action(actionFactory.createAccountDetailsAction())
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_OFFER).event(EventType.ACCOUNT_DETAILS).target(CREATE_OFFER)
+                .source(CREATE_OFFER).event(EventType.ACCOUNT_DETAILS).target(CREATE_OFFER)
                 .action(actionFactory.selectOfferAccountDetails())
 
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_OFFER).event(EventType.INPUT).target(SETUP_OFFER_LIMIT)
+                .source(CREATE_OFFER).event(EventType.INPUT).target(SETUP_OFFER_LIMIT)
                 .action(actionFactory.setupOfferPriceAction())
 
                 .and()
@@ -209,39 +378,38 @@ public class ExchangeStateMachineConfig extends StateMachineConfigurerAdapter<Us
 
                 .and()
                 .withExternal()
-                .source(UserState.PREVIEW_ACCOUNT_DETAILS).event(EventType.RETURN_SELL_OFFER).target(CREATE_OFFER)
+                .source(CONFIRM_OFFER).event(EventType.CANCEL_OFFER).target(IDLE)
+                .action(actionFactory.message(OFFER_DRAFT_CANCELLED_MESSAGE))
+
+                .and()
+                .withExternal()
+                .source(CONFIRM_OFFER).event(EventType.INPUT).target(IDLE)
+                .action(actionFactory.idle())
+
+                .and()
+                .withExternal()
+                .source(PREVIEW_ACCOUNT_DETAILS).event(EventType.RETURN_SELL_OFFER).target(CREATE_OFFER)
                 .action(actionFactory.accountDetails(CREATE_OFFER_ACCOUNT_DETAILS))
 
-                //idle
                 .and()
                 .withExternal()
-                .source(UserState.CREATE_ACCOUNT_DETAILS).event(EventType.INPUT).target(UserState.IDLE)
+                .source(CREATE_ACCOUNT_DETAILS).event(EventType.INPUT).target(IDLE)
                 .action(actionFactory.idle())
 
                 .and()
                 .withExternal()
-                .source(UserState.PREVIEW_ACCOUNT_DETAILS).event(EventType.INPUT).target(UserState.IDLE)
+                .source(PREVIEW_ACCOUNT_DETAILS).event(EventType.INPUT).target(IDLE)
                 .action(actionFactory.idle())
-
-//                .and()
-//                .withExternal()
-//                .source(UserState.CREATE_CREDIT_CARD).event(EventType.INPUT).target(UserState.IDLE)
-//                .action(actionFactory.idle())
-//
-//                .and()
-//                .withExternal()
-//                .source(UserState.CREATE_BANK_ACCOUNT).event(EventType.INPUT).target(UserState.IDLE)
-//                .action(actionFactory.idle())
 
                 .and()
                 .withExternal()
-                .source(UserState.IDLE).event(EventType.BUY_OFFER).target(UserState.WORKING)
+                .source(IDLE).event(EventType.BUY_OFFER).target(UserState.WORKING)
                 .and()
                 .withExternal()
                 .source(UserState.WORKING).event(EventType.FINISHED).target(UserState.FINISHED)
                 .and()
                 .withChoice()
                 .source(UserState.FINISHED)
-                .last(UserState.IDLE);
+                .last(IDLE);
     }
 }

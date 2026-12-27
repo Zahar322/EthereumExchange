@@ -48,7 +48,10 @@ public class SetupOfferPriceLimit implements Action<UserState, EventType> {
 
     private void addPriceLimit(String input, Offer offer) {
         String[] limits = input.split("-");
-        offer.setMinLimit(new BigDecimal(limits[0]));
-        offer.setMaxLimit(new BigDecimal(limits[1]));
+        if (limits.length != 2) {
+            throw new IllegalArgumentException("Укажи лимиты в формате 1-1000");
+        }
+        offer.setMinLimit(new BigDecimal(limits[0].trim()));
+        offer.setMaxLimit(new BigDecimal(limits[1].trim()));
     }
 }

@@ -44,6 +44,9 @@ public class OfferJpa {
     @Column(name = "type")
     @Enumerated(EnumType.STRING)
     private OfferType type;
+    @Column(name = "status")
+    @Enumerated(EnumType.STRING)
+    private OfferStatus status;
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
     @Column(name = "updated_at")

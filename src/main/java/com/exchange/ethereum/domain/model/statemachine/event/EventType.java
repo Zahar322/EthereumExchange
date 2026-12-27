@@ -26,5 +26,11 @@ public enum EventType implements Serializable {
     CREATE_OFFER,
     SELL_OFFER,
     BUY_OFFER,
+    CONFIRM_DEAL,
+    CANCEL_DEAL,
+    BUYER_PAID,
+    SELLER_RELEASE,
+    OPEN_DEAL,
+    REPORT,
     FINISHED
 }

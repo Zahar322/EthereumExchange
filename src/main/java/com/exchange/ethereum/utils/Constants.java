@@ -7,9 +7,9 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.ADD_ACCOUNT_DETAILS;
-import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BALANCE;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BUY;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.OFFERS_LIST;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.REPORT;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL;
 import static com.exchange.ethereum.domain.model.statemachine.result.ResultType.START_CREATE_ACCOUNT_DETAILS;
 import static com.exchange.ethereum.domain.model.statemachine.result.ResultType.CREATE_OFFER;
@@ -27,7 +27,9 @@ public class Constants {
             EventType.CREATE_OFFER,
             CREATE_OFFER,
             ADD_ACCOUNT_DETAILS,
-            START_CREATE_ACCOUNT_DETAILS);
+            START_CREATE_ACCOUNT_DETAILS,
+            EventType.REPORT,
+            ResultType.REPORT);
     public static final BigDecimal HUNDRED = new BigDecimal("100");
 
     public static final class TelegramButtons {
@@ -39,7 +41,8 @@ public class Constants {
         public static final String REPORT_BUTTON = "Отчет";
 
         public static final Map<EventType, String> EXCHANGE_BUTTONS = Map.of(BUY, BUY_BUTTON, SELL, SELL_BUTTON);
-        public static final Map<EventType, String> COMMON_BUTTONS = Map.of(OFFERS_LIST, MY_OFFERS_BUTTON, BALANCE, REPORT_BUTTON);
+        public static final Map<EventType, String> COMMON_BUTTONS = Map.of(OFFERS_LIST, MY_OFFERS_BUTTON, REPORT, REPORT_BUTTON);
+        public static final Map<EventType, String> BACK_TO_EXCHANGE_BUTTONS = Map.of(EventType.START_EXCHANGE, EXCHANGE_BUTTON);
     }
 
     public static final class TelegramMessages {
@@ -114,5 +117,28 @@ public class Constants {
                 "Цена: %s$. \n" +
                 "Способ оплаты: %s. \n" +
                 "Мин и макс сумма сделки от %s до %s$. \n";
+
+        public static final String BUY_CHOOSE_NETWORK_MESSAGE = "🔄 Покупка\nВыбери сеть, в которой хочешь купить криптовалюту";
+        public static final String BUY_CHOOSE_CURRENCY_MESSAGE = "🔄 Покупка\nВыбери валюту для покупки";
+        public static final String BUY_OFFERS_MESSAGE = "🔄 Покупка. Доступные объявления";
+        public static final String NO_BUY_OFFERS_MESSAGE = "Нет активных объявлений для покупки";
+        public static final String BUY_OFFER_SELECTED_MESSAGE = "🔄 Покупка %s\nЦена: %s$ за 1 %s\nЛимиты сделки: от %s$ до %s$\nСпособ оплаты: %s\n\nВведи сумму сделки в USD, например 100";
+        public static final String DEAL_PREVIEW_MESSAGE = "🧾 Предпросмотр сделки\n\nПокупка %s\nКоличество: %s %s\nЦена: %s$ за 1 %s\nСумма сделки: %s$\nСпособ оплаты: %s\nЭскроу удержит криптовалюту продавца до подтверждения оплаты.\n\nПодтвердить сделку?";
+        public static final String DEAL_CREATED_MESSAGE = "✅ Сделка #%d создана\n\nПокупка %s за %s$\nКоличество: %s %s\nЦена: %s$ за 1 %s\nСпособ оплаты: %s\nСтатус: %s\nЭскроу: %s (удерживается %s %s)\n\n%s";
+        public static final String DEAL_CANCELLED_MESSAGE = "❌ Сделка #%d отменена, средства возвращены из эскроу.\nСтатус: %s\nЭскроу: %s";
+        public static final String DEAL_PAID_MESSAGE = "💰 Покупатель отметил оплату по сделке #%d.\nСтатус: %s\nЭскроу: %s";
+        public static final String DEAL_COMPLETED_MESSAGE = "✅ Сделка #%d завершена. Эскроу выплачен продавцу.\nСтатус: %s\nЭскроу: %s";
+        public static final String DEAL_INFO_MESSAGE = "🧾 Сделка #%d\n\nКуплено: %s %s\nСумма: %s$\nЦена: %s$ за 1 %s\nСпособ оплаты: %s\nСтатус: %s\nЭскроу: %s\nТвоя роль: %s";
+        public static final String DEAL_BUYER_HINT = "Отметь оплату, когда переведёшь деньги продавцу.";
+        public static final String DEAL_SELLER_HINT = "Ожидай оплаты от покупателя.";
+        public static final String DEAL_WAIT_SELLER_HINT = "Ожидай подтверждения оплаты продавцом.";
+        public static final String DEAL_SELLER_RELEASE_HINT = "После получения денег подтверди получение оплаты, чтобы выпустить эскроу.";
+        public static final String DEAL_FINISHED_HINT = "Сделка завершена.";
+        public static final String OFFER_CANCELLED_SUCCESS_MESSAGE = "❌ Объявление #%d отменено";
+        public static final String OFFER_CANCEL_BUTTON = "Отменить #%s";
+        public static final String OFFER_DRAFT_CANCELLED_MESSAGE = "Создание объявления отменено";
+        public static final String DEAL_DRAFT_CANCELLED_MESSAGE = "Сделка отменена";
+        public static final String INVALID_AMOUNT_MESSAGE = "Некорректная сумма: %s\nВведи сумму ещё раз в формате 100 или 100.50";
+        public static final String OFFER_CANCELED_LABEL = "отменено";
     }
 }
