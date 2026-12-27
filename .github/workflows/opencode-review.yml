@@ -145,7 +145,7 @@ jobs:
           mkdir -p "$out"
           status=0
           opencode run --standalone \
-            --model opencode/deepseek-v4.1-flash \
+            --model opencode/deepseek-v4.1-flash-free \
             --agent plan \
             --format json \
             "$PROMPT" | tee "$out/events.jsonl" || status=$?
