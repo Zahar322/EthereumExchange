@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  id-token: write       # получение OIDC-токена GitHub для входа в OpenCode Console
   contents: read        # checkout и git diff
   pull-requests: write  # ревью, инлайн-комментарии, resolveReviewThread
   issues: write         # action сам публикует итоговый комментарий к PR
@@ -18,7 +19,7 @@ permissions:
 jobs:
   review:
     # - не тратим запросы на черновики (Draft PR);
-    # - пропускаем форки и Dependabot: для них недоступны секреты, а GITHUB_TOKEN становится read-only
+    # - пропускаем форки и Dependabot: у них нет доступа к OIDC-токену, а GITHUB_TOKEN становится read-only
     if: >-
       ${{
         !github.event.pull_request.draft &&
@@ -33,14 +34,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Нужны секреты репозитория: OPENCODE_API_KEY (модель) и встроенный GITHUB_TOKEN
+      - name: Sign in to OpenCode
+        env:
+          AUDIENCE: https://opencode.ai/console
+        run: |
+          set -o pipefail
+          oidc=$(curl -sSf --connect-timeout 10 --max-time 60 --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r '.value | strings')
+          token=$(curl -sSf --connect-timeout 10 --max-time 60 https://opencode.ai/console/auth/oauth/token \
+            -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+            -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+            -d client_id=sk_301de702-01d7-446a-a446-3d1e3050ad62 \
+            -d subject_token="$oidc" | jq -r '.access_token | strings')
+          if [ -z "$token" ] || [ "$token" = "null" ]; then
+            echo "::error::OpenCode token exchange returned no access token"
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+      # OPENCODE_API_KEY подставляется из предыдущего шага через $GITHUB_ENV
       - name: Run OpenCode Review
         uses: anomalyco/opencode/github@latest
         env:
           # GH_TOKEN использует gh CLI, GITHUB_TOKEN — сам action при use_github_token: true
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
         with:
           model: opencode/deepseek-v4.1-flash
           use_github_token: true
