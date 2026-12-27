@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -16,4 +17,8 @@ public class Session implements Serializable {
     private CryptoCurrencyApi cryptoCurrency;
     private AccountDetail accountDetail;
     private Offer offer;
+    private Offer buyOffer;
+    private BigDecimal fiatAmount;
+    private BigDecimal cryptoAmount;
+    private BigDecimal unitPrice;
 }

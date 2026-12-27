@@ -7,11 +7,18 @@ import com.exchange.ethereum.domain.service.AccountDetailsService;
 import com.exchange.ethereum.domain.service.CryptoCurrencyService;
 import com.exchange.ethereum.domain.service.CryptoNetworkService;
 import com.exchange.ethereum.domain.service.CurrencyRateService;
+import com.exchange.ethereum.domain.service.DealService;
 import com.exchange.ethereum.domain.service.OfferService;
+import com.exchange.ethereum.domain.service.ReportService;
 import com.exchange.ethereum.domain.service.UserService;
 import com.exchange.ethereum.statemachine.action.AccountDetailsAction;
 import com.exchange.ethereum.statemachine.action.AddBankAccountAction;
+import com.exchange.ethereum.statemachine.action.BuyOffersAction;
+import com.exchange.ethereum.statemachine.action.BuyerPaidAction;
+import com.exchange.ethereum.statemachine.action.CancelDealAction;
+import com.exchange.ethereum.statemachine.action.CancelOfferAction;
 import com.exchange.ethereum.statemachine.action.CreateAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.CreateDealAction;
 import com.exchange.ethereum.statemachine.action.CreateOfferAction;
 import com.exchange.ethereum.statemachine.action.CurrencyAction;
 import com.exchange.ethereum.statemachine.action.IdleAction;
@@ -19,9 +26,14 @@ import com.exchange.ethereum.statemachine.action.InitAction;
 import com.exchange.ethereum.statemachine.action.MessageAction;
 import com.exchange.ethereum.statemachine.action.NetworkAction;
 import com.exchange.ethereum.statemachine.action.OfferAction;
+import com.exchange.ethereum.statemachine.action.OpenDealAction;
+import com.exchange.ethereum.statemachine.action.PrepareDealPreviewAction;
 import com.exchange.ethereum.statemachine.action.PreviewAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.ReportAction;
 import com.exchange.ethereum.statemachine.action.SelectAccountDetailsTypeAction;
+import com.exchange.ethereum.statemachine.action.SelectBuyOfferAction;
 import com.exchange.ethereum.statemachine.action.SelectOfferAccountDetailsAction;
+import com.exchange.ethereum.statemachine.action.SellerReleaseAction;
 import com.exchange.ethereum.statemachine.action.SetupOfferPriceAction;
 import com.exchange.ethereum.statemachine.action.SetupOfferPriceLimit;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +51,8 @@ public class ActionFactory {
     private final CryptoCurrencyService cryptoCurrencyService;
     private final AccountDetailsService accountDetailsService;
     private final CurrencyRateService currencyRateService;
+    private final DealService dealService;
+    private final ReportService reportService;
 
     public Action<UserState, EventType> init() {
         return new InitAction(userService);
@@ -98,5 +112,45 @@ public class ActionFactory {
 
     public Action<UserState, EventType> createOffer() {
         return new CreateOfferAction(offerService, currencyRateService);
+    }
+
+    public Action<UserState, EventType> buyOffers(String message) {
+        return new BuyOffersAction(message, offerService);
+    }
+
+    public Action<UserState, EventType> selectBuyOffer(String message) {
+        return new SelectBuyOfferAction(offerService, dealService, message);
+    }
+
+    public Action<UserState, EventType> prepareDealPreview() {
+        return new PrepareDealPreviewAction(dealService);
+    }
+
+    public Action<UserState, EventType> createDeal() {
+        return new CreateDealAction(dealService);
+    }
+
+    public Action<UserState, EventType> cancelOffer() {
+        return new CancelOfferAction(offerService);
+    }
+
+    public Action<UserState, EventType> report() {
+        return new ReportAction(reportService);
+    }
+
+    public Action<UserState, EventType> openDeal() {
+        return new OpenDealAction(dealService);
+    }
+
+    public Action<UserState, EventType> buyerPaid() {
+        return new BuyerPaidAction(dealService);
+    }
+
+    public Action<UserState, EventType> sellerRelease() {
+        return new SellerReleaseAction(dealService);
+    }
+
+    public Action<UserState, EventType> cancelDeal() {
+        return new CancelDealAction(dealService);
     }
 }

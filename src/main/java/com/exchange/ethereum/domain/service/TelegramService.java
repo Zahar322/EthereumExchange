@@ -17,9 +17,16 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 
 import java.util.Map;
 
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.BUY;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.INPUT;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.OFFERS_LIST;
+import static com.exchange.ethereum.domain.model.statemachine.event.EventType.REPORT;
 import static com.exchange.ethereum.domain.model.statemachine.event.EventType.SELL;
+import static com.exchange.ethereum.utils.Constants.TelegramButtons.BUY_BUTTON;
 import static com.exchange.ethereum.utils.Constants.TelegramButtons.EXCHANGE_BUTTON;
+import static com.exchange.ethereum.utils.Constants.TelegramButtons.MY_OFFERS_BUTTON;
+import static com.exchange.ethereum.utils.Constants.TelegramButtons.REPORT_BUTTON;
+import static com.exchange.ethereum.utils.Constants.TelegramButtons.SELL_BUTTON;
 import static java.util.Optional.ofNullable;
 
 @Slf4j
@@ -47,8 +54,17 @@ public class TelegramService {
         if (EXCHANGE_BUTTON.equals(message)) {
             return new BaseEvent(EventType.START_EXCHANGE);
         }
-        if (SELL.name().equals(message)) {
+        if (BUY_BUTTON.equals(message) || BUY.name().equals(message)) {
+            return new BaseEvent(BUY);
+        }
+        if (SELL_BUTTON.equals(message) || SELL.name().equals(message)) {
             return new BaseEvent(SELL);
+        }
+        if (MY_OFFERS_BUTTON.equals(message)) {
+            return new BaseEvent(OFFERS_LIST);
+        }
+        if (REPORT_BUTTON.equals(message)) {
+            return new BaseEvent(REPORT);
         }
         return new BaseEvent(message, EventType.INPUT);
     }

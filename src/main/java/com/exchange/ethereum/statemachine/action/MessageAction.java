@@ -24,7 +24,7 @@ public class MessageAction implements Action<UserState, EventType> {
     public void execute(StateContext<UserState, EventType> context) {
         Event event = (Event) context.getExtendedState().getVariables().get(EVENT_KEY);
         log.info("process message action, event type {}", event.getEventType());
-        Result result = new MessageResult(message, EVENT_TO_RESULT.get(event.getEventType()));
+        Result result = new MessageResult(message, EVENT_TO_RESULT.getOrDefault(event.getEventType(), com.exchange.ethereum.domain.model.statemachine.result.ResultType.MESSAGE));
         context.getExtendedState().getVariables().put(RESULT, result);
     }
 }
