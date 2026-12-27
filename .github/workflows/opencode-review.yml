@@ -65,6 +65,9 @@ jobs:
       - name: Run OpenCode Review
         uses: anomalyco/opencode/github@latest
         env:
+          # В OpenCode 2 убрали команду `opencode github run`, которую вызывает этот action,
+          # поэтому фиксируем совместимую версию CLI (установщик читает переменную VERSION)
+          VERSION: "1.19.6"
           # GH_TOKEN использует gh CLI, GITHUB_TOKEN — сам action при use_github_token: true
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
