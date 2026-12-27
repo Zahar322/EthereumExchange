@@ -45,7 +45,7 @@ jobs:
             -w '\n%{http_code}' https://opencode.ai/console/auth/oauth/token \
             -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
             -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
-            -d client_id=sk_301de702-01d7-446a-a446-3d1e3050ad62 \
+            -d client_id=sk_92f147ad-71a0-412a-b709-27d745178dcb \
             -d subject_token="$oidc")
           status=${exchange##*$'\n'}
           body=${exchange%$'\n'*}
